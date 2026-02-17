@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  frontend:
+    build:
+      context: ./front-end # Ensure the frontend Dockerfile is in the ./frontend directory
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000" # Map frontend port 3000 to the host
+    volumes:
+      - ./front-end:/app # Optional: Bind mount for live updates
+    environment:
+      - NODE_ENV=development # Optional: Specify environment
+    depends_on:
+      - backend
+
+  backend:
+    build:
+      context: ./backend # Ensure the backend Dockerfile is in the ./backend directory
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000" # Map backend port 5000 to the host
+    volumes:
+      - ./backend:/app # Optional: Bind mount for live updates
+    environment:
+      - NODE_ENV=development
+      - MONGO_URI=mongodb://mongodb:27017/mydb # Link backend to MongoDB container
+    depends_on:
+      - mongodb
+
+  mongodb:
+    image: mongo:5.0 # Official MongoDB image
+    container_name: mongodb
+    ports:
+      - "27017:27017" # Expose MongoDB port
+    volumes:
+      - mongo_data:/data/db # Persist MongoDB data
+
+volumes:
+  mongo_data:
